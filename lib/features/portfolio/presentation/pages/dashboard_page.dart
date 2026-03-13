@@ -533,15 +533,10 @@ class _ActionButtons extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          onPressed: themeController.toggleTheme,
-          icon: Icon(
-            themeController.isDarkMode
-                ? Icons.wb_sunny_outlined
-                : Icons.dark_mode_outlined,
-          ),
-        ),
-        IconButton(
+        _ThemeToggleButton(themeController: themeController),
+        const SizedBox(width: 8),
+        IconButton.filledTonal(
+          tooltip: 'Refresh portfolio',
           onPressed: provider.isRefreshing ? null : provider.refreshPortfolio,
           icon: provider.isRefreshing
               ? const SizedBox(
@@ -552,6 +547,151 @@ class _ActionButtons extends StatelessWidget {
               : const Icon(Icons.refresh_rounded),
         ),
       ],
+    );
+  }
+}
+
+class _ThemeToggleButton extends StatelessWidget {
+  const _ThemeToggleButton({required this.themeController});
+
+  final ThemeController themeController;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = themeController.isDarkMode;
+
+    return Tooltip(
+      message: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+      child: Semantics(
+        button: true,
+        label: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: themeController.toggleTheme,
+            borderRadius: BorderRadius.circular(26),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeInOutCubicEmphasized,
+              width: 84,
+              height: 46,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: isDark
+                      ? const [Color(0xFF0E1B2A), Color(0xFF214769)]
+                      : const [Color(0xFFFFE6A3), Color(0xFFF6B35B)],
+                ),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withAlpha(22)
+                      : const Color(0xFFD98B35).withAlpha(70),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: colorScheme.shadow.withAlpha(isDark ? 48 : 34),
+                    blurRadius: 18,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          AnimatedOpacity(
+                            duration: const Duration(milliseconds: 240),
+                            opacity: isDark ? 0.45 : 1,
+                            child: const Icon(
+                              Icons.wb_sunny_rounded,
+                              size: 16,
+                              color: Color(0xFF6A3A00),
+                            ),
+                          ),
+                          AnimatedOpacity(
+                            duration: const Duration(milliseconds: 240),
+                            opacity: isDark ? 1 : 0.45,
+                            child: const Icon(
+                              Icons.nightlight_round,
+                              size: 16,
+                              color: Color(0xFFF1F6FF),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  AnimatedAlign(
+                    duration: const Duration(milliseconds: 360),
+                    curve: Curves.easeInOutCubicEmphasized,
+                    alignment: isDark
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 360),
+                      curve: Curves.easeInOutCubicEmphasized,
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark ? const Color(0xFF10263C) : Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(isDark ? 46 : 26),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: AnimatedRotation(
+                        duration: const Duration(milliseconds: 420),
+                        curve: Curves.easeInOutCubicEmphasized,
+                        turns: isDark ? 1 : 0,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 280),
+                          switchInCurve: Curves.easeOutBack,
+                          switchOutCurve: Curves.easeIn,
+                          transitionBuilder: (child, animation) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: ScaleTransition(
+                                scale: Tween<double>(
+                                  begin: 0.7,
+                                  end: 1,
+                                ).animate(animation),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: Icon(
+                            isDark
+                                ? Icons.dark_mode_rounded
+                                : Icons.wb_sunny_rounded,
+                            key: ValueKey(isDark),
+                            size: 20,
+                            color: isDark
+                                ? const Color(0xFFE6F0FF)
+                                : const Color(0xFFCF7A1A),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -863,3 +1003,4 @@ int _highlightGridColumns(double width) {
   }
   return 1;
 }
+

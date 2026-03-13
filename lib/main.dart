@@ -96,6 +96,8 @@ class EcoEquityApp extends StatelessWidget {
             themeMode: themeController.themeMode,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
+            themeAnimationDuration: const Duration(milliseconds: 420),
+            themeAnimationCurve: Curves.easeInOutCubicEmphasized,
             home: const DashboardPage(),
           );
         },
