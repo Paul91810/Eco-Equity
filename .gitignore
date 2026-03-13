@@ -31,5 +31,6 @@ windows/flutter/ephemeral/
 *.ipr
 *.iws
 *.lock
+gcm-diagnose.log
 
 !pubspec.lock
